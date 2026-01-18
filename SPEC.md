@@ -1,0 +1,5 @@
+# QuantForge | 2026-12-29
+Research lab for seeded synthetic daily markets. No live prices or execution. Compare rolling momentum candidates trained on past bars only. Place target orders after each close and execute at the next open. Explicit side-dependent slippage and commissions. Preserve cash, lots, mark-to-market equity and a chronological fill ledger. Walk-forward training, contiguous unseen test periods, trial-adjusted daily Sharpe and noise-control evaluation. FastAPI and React on loopback. Local SQLite registry, immutable run results, deterministic replay by configuration and engine version.
+
+## Self-review
+Never use a test return to select that fold. Alter future prices and compare prefixes. Test entry, exit, fees, residual holdings and unsupported zero-variance scores. Evaluate many fixed noise seeds with an aggregate confidence interval, not a chosen equity curve. Test malformed parameters, simultaneous identical submissions, locks, rollback, recovery and restart. Benchmark full simulations. Check browser, keyboard, native launchers, cache validation and repeatable Unicode packaging. No user CSV in initial scope.
