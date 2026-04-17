@@ -19,6 +19,16 @@ def test_open_and_costs():
     assert fills[1]["price"]==pytest.approx(108*.998)
     assert shares==0 and curve[-1]==pytest.approx(100000+fills[0]["qty"]*(108*.998*.999-110*1.002*1.001))
 
+def test_prefix():
+    c=Config()
+    a,b=prices(c)
+    before=backtest(c,(a,b))
+    b[515:]*=1.2
+    after=backtest(c,(a,b))
+    assert before["curve"][:196]==after["curve"][:196]
+    assert [f for f in before["fills"] if f["day"]<=515]==[f for f in after["fills"] if f["day"]<=515]
+    assert before["folds"][:2]==after["folds"][:2]
+    assert all(f["trainEnd"]+1==f["testStart"] for f in after["folds"])
 
 
 
