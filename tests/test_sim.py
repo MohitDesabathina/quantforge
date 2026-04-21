@@ -30,6 +30,11 @@ def test_prefix():
     assert before["folds"][:2]==after["folds"][:2]
     assert all(f["trainEnd"]+1==f["testStart"] for f in after["folds"])
 
+def test_stats():
+    assert sharpe(np.ones(5)) is None
+    assert deflated(np.ones(10),[.1,.2]) is None
+    series=np.array([.01,-.01]*100)
+    assert deflated(series,[-.2,.2])<deflated(series,[0.,0.])==.5
 
 
 
