@@ -36,6 +36,13 @@ def test_stats():
     series=np.array([.01,-.01]*100)
     assert deflated(series,[-.2,.2])<deflated(series,[0.,0.])==.5
 
+def test_replay():
+    c=Config(bars=500,market="regime")
+    reg=registry()
+    out=reg.run(c)
+    assert Registry(reg.path).get(out["id"])==out
+    assert out["curve"]==backtest(c)["curve"]
+    assert all(f["signal"]+1==f["day"] and f["cash"]>=-1e-8 for f in out["fills"])
 
 
 
