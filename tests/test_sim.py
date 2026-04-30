@@ -44,6 +44,11 @@ def test_replay():
     assert out["curve"]==backtest(c)["curve"]
     assert all(f["signal"]+1==f["day"] and f["cash"]>=-1e-8 for f in out["fills"])
 
+def test_duplicate():
+    reg=registry()
+    with ThreadPoolExecutor(4) as pool:
+        keys=[x["id"] for x in pool.map(reg.run,[Config()]*6)]
+    assert len(set(keys))==len(reg.recent())==1
 
 
 
