@@ -50,6 +50,13 @@ def test_duplicate():
         keys=[x["id"] for x in pool.map(reg.run,[Config()]*6)]
     assert len(set(keys))==len(reg.recent())==1
 
+def test_integrity():
+    reg=registry()
+    row=reg.run(Config())
+    with closing(reg.connect()) as db,db:
+        db.execute("UPDATE runs SET result='{}'")
+    with pytest.raises(sqlite3.DatabaseError):
+        reg.get(row["id"])
 
 
 
