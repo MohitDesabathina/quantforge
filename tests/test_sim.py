@@ -58,5 +58,14 @@ def test_integrity():
     with pytest.raises(sqlite3.DatabaseError):
         reg.get(row["id"])
 
+def test_lock():
+    reg=registry()
+    with closing(reg.connect()) as db:
+        db.execute("BEGIN IMMEDIATE")
+        with pytest.raises(sqlite3.OperationalError,match="locked"):
+            reg.run(Config())
+        db.rollback()
+    assert reg.recent()==[]
+    assert reg.run(Config())["net"]<10
 
 
