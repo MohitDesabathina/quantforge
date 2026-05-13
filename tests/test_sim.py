@@ -68,4 +68,17 @@ def test_lock():
     assert reg.recent()==[]
     assert reg.run(Config())["net"]<10
 
+@pytest.mark.skipif(os.getenv("QUANTFORGE_SUITE")!="full",reason="full only")
+def test_noise():
+    raw=[]
+    for seed in range(200):
+        start=time.perf_counter_ns()
+        out=backtest(Config(seed=seed,fee=0,slip=0))
+        raw.append([seed,out["net"],time.perf_counter_ns()-start])
+    _,net,ns=np.array(raw).T
+    radius=1.96*net.std(ddof=1)/np.sqrt(len(net))
+    result=dict(mean=net.mean(),low=net.mean()-radius,high=net.mean()+radius,
+                ms=np.percentile(ns/1e6,[50,95,99]).tolist(),observations=raw)
+    (Path(".runtime")/"noise.json").write_text(json.dumps(result,indent=2))
+    assert result["low"]<=0<=result["high"]
 
