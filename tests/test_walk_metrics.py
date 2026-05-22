@@ -27,6 +27,34 @@ def test_selection_prefix_and_training_boundary():
     assert before["foldMetrics"][-1]["annualVol"] is None
 
 
+@pytest.mark.parametrize("fee,slip", [(0., 0.), (100., 100.), (3.5, 8.25)])
+def test_reconstruct_cash_and_positions_independently(fee, slip):
+    c = Config(seed=7, bars=1001, fee=fee, slip=slip)
+    opens, closes = prices(c)
+    out = backtest(c)
+    cash, shares = CAPITAL, 0
+    curve = [cash]
+    for fold, part in zip(out["folds"], out["foldMetrics"], strict=True):
+        assert part["opening"] == pytest.approx(curve[-1])
+        for day in range(fold["testStart"], fold["testEnd"]+1):
+            buy = closes[day-1] > closes[day-1-fold["window"]]
+            if buy and not shares:
+                cost = opens[day]*(1+slip/10000)*(1+fee/10000)
+                shares = int(cash/cost)
+                cash -= shares*cost
+            elif shares and not buy:
+                cash += shares*opens[day]*(1-slip/10000)*(1-fee/10000)
+                shares = 0
+            curve.append(cash+shares*closes[day])
+        assert part["closing"] == pytest.approx(curve[-1])
+        assert part["marketPnl"] - part["cost"] == pytest.approx(part["pnl"], abs=1e-7)
+    np.testing.assert_allclose(out["curve"], curve, rtol=0, atol=1e-7)
+    assert shares == out["shares"]
+    assert sum(part["cost"] for part in out["foldMetrics"]) == pytest.approx(out["cost"])
+    assert out["sensitivity"][0]["cost"] == 0
+    assert out["sensitivity"][1]["net"] == out["net"]
+    assert out["sensitivity"][1]["cost"] == out["cost"]
+    json.dumps(out, allow_nan=False)
 
 
 
