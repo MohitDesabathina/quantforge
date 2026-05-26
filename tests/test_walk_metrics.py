@@ -57,6 +57,13 @@ def test_reconstruct_cash_and_positions_independently(fee, slip):
     json.dumps(out, allow_nan=False)
 
 
+def test_flat_returns_and_affordability():
+    bars = np.ones(500)
+    result = backtest(Config(bars=500), (bars, bars))
+    assert all(fold["fallback"] and fold["window"] == 5 for fold in result["folds"])
+    assert result["annualSharpe"] is None and result["bootstrap"]["high"] == 0
+    _, _, trades, _ = simulate([1., 2., CAPITAL+1, 4.], [1., 2., 3., 4.], 2, [1, 1], 0., 0., True)
+    assert [t["day"] for t in trades] == [3]
 
 
 
