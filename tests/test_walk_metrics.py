@@ -66,4 +66,18 @@ def test_flat_returns_and_affordability():
     assert [t["day"] for t in trades] == [3]
 
 
+def test_bootstrap_replay_matches_direct_circular_sampling():
+    series = np.linspace(-0.015, 0.013, 23)
+    rng = np.random.Generator(np.random.PCG64(9))
+    starts = rng.integers(0, 23, size=(512, 2))
+    last = rng.integers(0, 23, size=512)
+    paths = []
+    for (a, b), tail in zip(starts, last, strict=True):
+        ids = np.r_[a:a+10, b:b+10, tail:tail+3] % 23
+        paths.append(np.prod(1+series[ids])-1)
+    stats = bootstrap(series, 9)
+    assert stats == bootstrap(series, 9)
+    assert stats["netStandardError"] == pytest.approx(np.std(paths, ddof=1))
+    assert stats["netStandardError"] == bootstrap(series, 9)["netStandardError"]
+    assert [stats[k] for k in ("low", "median", "high")] == pytest.approx(np.percentile(paths, [2.5, 50, 97.5]))
 
