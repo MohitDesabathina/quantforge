@@ -36,6 +36,15 @@ async def local_response(request, call_next):
     response.headers["Cache-Control"] = "no-store"
     return response
 
+@app.get("/compare")
+def compare(base: str, candidate: str):
+    try:
+        result = app.state.registry.compare(base, candidate)
+    except ValueError as exc:
+        raise HTTPException(409, detail=str(exc)) from exc
+    if result is None:
+        raise HTTPException(404)
+    return result
 
 
 @app.get("/runs")
