@@ -51,6 +51,12 @@ def compare(base: str, candidate: str):
 def recent():
     return app.state.registry.recent()
 
+@app.get("/runs/{key}")
+def fetch(key:str):
+    row=app.state.registry.get(key)
+    if not row:
+        raise HTTPException(404)
+    return row
 
 
 if __name__=="__main__":
