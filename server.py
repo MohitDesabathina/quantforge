@@ -46,6 +46,9 @@ def compare(base: str, candidate: str):
         raise HTTPException(404)
     return result
 
+@app.get("/")
+def home():
+    return FileResponse(ROOT/"static/index.html")
 
 @app.get("/runs")
 def recent():
