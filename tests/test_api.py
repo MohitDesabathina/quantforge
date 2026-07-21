@@ -14,6 +14,17 @@ def test_api(monkeypatch):
         assert client.get("/runs/absent").status_code==404
         assert client.get("/runs").json()==[]
 
+def test_interrupted_transaction():
+    db=Registry(Path(".runtime")/(uuid.uuid4().hex+".sqlite"))
+    key=db.run(Config())["id"]
+    code="""import os,sqlite3,sys
+db=sqlite3.connect(sys.argv[1])
+db.execute("UPDATE runs SET result='incomplete'")
+os._exit(72)
+"""
+    result=subprocess.run([sys.executable,"-c",code,str(db.path)],timeout=10)
+    assert result.returncode==72
+    assert Registry(db.path).get(key)["config"]==Config().model_dump()
 
 
 
