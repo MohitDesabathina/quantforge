@@ -26,5 +26,15 @@ os._exit(72)
     assert result.returncode==72
     assert Registry(db.path).get(key)["config"]==Config().model_dump()
 
+def test_vendor_corruption():
+    folder=Path.cwd()/".runtime"/uuid.uuid4().hex
+    folder.mkdir()
+    script=folder/"setup.py"
+    script.write_bytes((Path.cwd()/"setup.py").read_bytes())
+    for expected in ("FileNotFoundError","checksum mismatch"):
+        failed=subprocess.run([sys.executable,"-IB",str(script),"offline"],capture_output=True,text=True)
+        assert failed.returncode and expected in failed.stderr
+        if expected=="FileNotFoundError":
+            (folder/".runtime/vendor/react.js").write_bytes(b"bad bytes")
 
 
