@@ -31,6 +31,28 @@ def test_parallel_reuse_and_detached_results(tmp_path, monkeypatch):
     assert db.recent()[0]["tradeCount"] == len(rows[1]["fills"])
 
 
+@pytest.mark.parametrize("field", ["config", "id", "net", "version", "created"])
+def test_history_does_not_hide_corruption(tmp_path, field):
+    db = registry.Registry(tmp_path / "runs.db")
+    data = db.run(Config(bars=500))
+    key = data.pop("id")
+    assert db.recent()
+    with closing(db.connect()) as conn, conn:
+        if field == "config":
+            conn.execute("UPDATE runs SET config='{}'")
+        elif field == "id":
+            key = "f" * 64
+            conn.execute("UPDATE runs SET id=?", (key,))
+        elif field == "created":
+            conn.execute("UPDATE runs SET created=NULL")
+        else:
+            data[field] = 1234
+            raw = json.dumps(data)
+            conn.execute("UPDATE runs SET result=?,digest=?", (raw, hashlib.sha256(raw.encode()).hexdigest()))
+    with pytest.raises(sqlite3.DatabaseError):
+        db.get(key)
+    with pytest.raises(sqlite3.DatabaseError):
+        db.recent()
 
 
 
