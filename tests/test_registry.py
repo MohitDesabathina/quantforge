@@ -55,6 +55,24 @@ def test_history_does_not_hide_corruption(tmp_path, field):
         db.recent()
 
 
+def test_legacy_snapshot_retained(tmp_path):
+    db = registry.Registry(tmp_path / "runs.db")
+    c = Config(bars=500)
+    data = registry.backtest(c)
+    data["version"] = "1.0"
+    for field in ("metrics", "foldMetrics", "bootstrap", "sensitivity", "caveats"):
+        data.pop(field, None)
+    for fold in data["folds"]:
+        fold.pop("scores", None)
+        fold.pop("fallback", None)
+    raw = json.dumps(data)
+    config = json.dumps(data["config"], sort_keys=True)
+    key = hashlib.sha256(("1.0" + config).encode()).hexdigest()
+    with closing(db.connect()) as conn, conn:
+        conn.execute("INSERT INTO runs(id,config,result,digest) VALUES(?,?,?,?)",
+                     (key, config, raw, hashlib.sha256(raw.encode()).hexdigest()))
+    assert db.run(c)["id"] != key
+    assert db.get(key) == dict(id=key, **data)
 
 
 
