@@ -75,4 +75,20 @@ def test_legacy_snapshot_retained(tmp_path):
     assert db.get(key) == dict(id=key, **data)
 
 
+def test_comparison_api(tmp_path, monkeypatch):
+    (tmp_path / ".runtime").mkdir()
+    monkeypatch.setattr(server, "ROOT", tmp_path)
+    with TestClient(server.app) as client:
+        db = server.app.state.registry
+        a = db.run(Config(bars=500, fee=1))
+        b = db.run(Config(bars=500, fee=4))
+        c = db.run(Config(bars=500, seed=9))
+        params = dict(base=a["id"], candidate=b["id"])
+        result = client.get("/compare", params=params).json()
+        assert result["netDelta"] == b["net"] - a["net"]
+        assert result["changes"] == {"fee": {"from": 1, "to": 4}}
+        params["candidate"] = c["id"]
+        assert client.get("/compare", params=params).status_code == 409
+        params["candidate"] = "absent"
+        assert client.get("/compare", params=params).status_code == 404
 
