@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | Approval, scope and definition reviewed. Next install verified wheels and implement event engine.
 Python setup.py online exit 0 pip check clean. verify.bat full 8 passed in 9.26s. Probe launches 4.245s and 5.785s exit 0, compared full result across restarts. Inspected light and dark renders. OSV 26 entries. Next clean release with interruption and cache tests.
 
