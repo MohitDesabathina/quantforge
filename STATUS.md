@@ -4,4 +4,4 @@ Python setup.py online exit 0 pip check clean. verify.bat full 8 passed in 9.26s
 ## VERIFYING | independent review pending
 pwsh -File release.ps1 exit 0 .release/1a4c2fe. setup.bat offline 19.350s fast 13.037s 10 passed 1 benchmark skipped full 10.084s launcher 6.822s all exit 0. One TestClient deprecation warning. node ../../.tools-reverse/keyboard36.cjs exit 0 7 focus checks and backtest produced fills. Logs .release/keyboard.log and .release/1a4c2fe/*.log. Before/after manifest SHA256 7BBE9A78C6AD076597746A577EC4978FF978D3CE3C1121AC0F92EBF1D883B45D. Audit source-1.zip SHA256 9A8857D2EA24480CCF08811EE3D7413ED104A2515FADC3CA7549EF530B323EFE identical second ZIP. Only this log changed afterwards. Independently reproduce tests and review timing invariants, small-sample Sharpe assumption and platform limits. No independent score.
 11 passed, 1 warning in 9.12s
-Agent 2 local iteration · See ../../reports/agent-2/36.md for current results. Original ZIPs and TRANSFER.sha256 predate this work.
+The original ZIPs and TRANSFER.sha256 predate these changes.
